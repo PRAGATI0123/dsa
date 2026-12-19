@@ -1,28 +1,37 @@
 class Solution {
 public:
     double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
-        int n = nums1.size();
-        int m = nums2.size();
+        vector<int>& A = nums1;
+        vector<int>& B = nums2;
+        int total = A.size() + B.size();
+        int half = (total + 1) / 2;
 
-        vector<int> merged;
-        for(int i =0; i< n; i++){
-            merged.push_back(nums1[i]);
-        }
-        for(int i = 0; i<m; i++){
-            merged.push_back(nums2[i]);
+        if (B.size() < A.size()) {
+            swap(A, B);
         }
 
-        sort(merged.begin(),merged.end());
+        int l = 0;
+        int r = A.size();
+        while (l <= r) {
+            int i = (l + r) / 2;
+            int j = half - i;
 
-        int total = merged.size();
+            int Aleft = i > 0 ? A[i - 1] : INT_MIN;
+            int Aright = i < A.size() ? A[i] : INT_MAX;
+            int Bleft = j > 0 ? B[j - 1] : INT_MIN;
+            int Bright = j < B.size() ? B[j] : INT_MAX;
 
-        if(total%2 ==1){
-            return static_cast<double>(merged[total/2]);
-        }else{
-            int middle1 = merged[total/2 -1];
-            int middle2 = merged[total/2];
-            return(static_cast<double>(middle1) + static_cast<double>(middle2))/2.0;
+            if (Aleft <= Bright && Bleft <= Aright) {
+                if (total % 2 != 0) {
+                    return max(Aleft, Bleft);
+                }
+                return (max(Aleft, Bleft) + min(Aright, Bright)) / 2.0;
+            } else if (Aleft > Bright) {
+                r = i - 1;
+            } else {
+                l = i + 1;
+            }
         }
-        
+        return -1;
     }
 };
